@@ -1,0 +1,26 @@
+name: 🌐 Browser behaviour
+description: Tell us what a browser or in-app browser does with downloads, so the docs and fallbacks stay accurate
+labels: [browser]
+body:
+  - type: input
+    id: browser
+    attributes:
+      label: Browser, app and OS
+      placeholder: Instagram in-app browser 350, iOS 18.1
+    validations:
+      required: true
+  - type: textarea
+    id: ua
+    attributes:
+      label: The full User-Agent
+      description: Open https://ckgiri.github.io/grabfile/ in that browser; the demo shows it.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened for each button in the demo?
+      description: Downloaded, opened in a tab, nothing happened, error…
+    validations:
+      required: true

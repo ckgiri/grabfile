@@ -1,0 +1,92 @@
+{
+  "name": "grabfile",
+  "version": "1.0.0",
+  "description": "Save files from the browser: Blob, text, JSON, CSV, canvas or URL, with the native Save As dialog when available. Typed, tiny, zero dependencies; a maintained replacement for file-saver and downloadjs.",
+  "keywords": [
+    "download",
+    "save",
+    "save-as",
+    "saveas",
+    "file-saver",
+    "filesaver",
+    "downloadjs",
+    "blob",
+    "file",
+    "csv",
+    "json",
+    "canvas",
+    "export",
+    "showSaveFilePicker",
+    "file-system-access",
+    "browser"
+  ],
+  "homepage": "https://github.com/ckgiri/grabfile#readme",
+  "bugs": {
+    "url": "https://github.com/ckgiri/grabfile/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckgiri/grabfile.git"
+  },
+  "funding": "https://github.com/sponsors/ckgiri",
+  "license": "MIT",
+  "author": "CK Giri",
+  "type": "module",
+  "sideEffects": [
+    "./dist/grabfile.global.js"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./compat": {
+      "types": "./dist/compat.d.ts",
+      "default": "./dist/compat.js"
+    },
+    "./global": "./dist/grabfile.global.js",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "unpkg": "./dist/grabfile.global.js",
+  "jsdelivr": "./dist/grabfile.global.js",
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/clean.mjs && tsc -p tsconfig.json && node scripts/build-global.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run build && node --test",
+    "test:coverage": "npm run build && node --test --experimental-test-coverage --test-coverage-include=\"dist/**\" --test-coverage-exclude=\"dist/grabfile.global.js\" --test-coverage-lines=100 --test-coverage-branches=95 --test-coverage-functions=100",
+    "test:browser": "npm run build && node scripts/browsers.mjs",
+    "size": "npm run build && node scripts/size.mjs",
+    "check:package": "npm run build && publint --strict && attw --pack . --profile esm-only --exclude-entrypoints global",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm run test:coverage && npm run size && npm run check:package",
+    "prepublishOnly": "npm run check",
+    "docs": "npm run build && node scripts/docs.mjs"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "playwright-core": "^1.65.2",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

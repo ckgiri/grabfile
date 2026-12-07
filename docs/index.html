@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>grabfile: live demo</title>
+    <meta
+      name="description"
+      content="Try grabfile live: save text, JSON, CSV, canvas images, bytes and URLs from the browser, with the native Save As dialog where available."
+    />
+    <link rel="icon" href="https://raw.githubusercontent.com/ckgiri/grabfile/main/assets/logo.svg" />
+    <style>
+      :root {
+        --accent: #15803d;
+        --accent-soft: #f0fdf4;
+        --text: #0f172a;
+        --muted: #64748b;
+        --line: #e2e8f0;
+        --bg: #f8fafc;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font:
+          16px/1.6 system-ui,
+          -apple-system,
+          'Segoe UI',
+          sans-serif;
+        color: var(--text);
+        background: var(--bg);
+      }
+      header {
+        background: linear-gradient(135deg, #0f172a, #14532d);
+        color: #fff;
+        padding: 40px 20px 32px;
+        text-align: center;
+      }
+      header img {
+        width: 64px;
+        height: 64px;
+      }
+      header h1 {
+        margin: 8px 0 4px;
+        font-size: 40px;
+        letter-spacing: -1px;
+      }
+      header p {
+        margin: 0 auto;
+        max-width: 640px;
+        color: #bbf7d0;
+      }
+      header nav {
+        margin-top: 16px;
+        display: flex;
+        gap: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      header nav a {
+        color: #fff;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 24px 20px 60px;
+      }
+      .env {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 14px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .env b {
+        color: var(--text);
+      }
+      label.toggle {
+        display: inline-flex;
+        gap: 8px;
+        align-items: center;
+        margin: 16px 0 8px;
+        font-weight: 600;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 12px;
+      }
+      .card {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .card h2 {
+        margin: 0;
+        font-size: 16px;
+      }
+      .card code {
+        font-size: 12.5px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .card button {
+        margin-top: auto;
+        align-self: flex-start;
+        background: var(--accent);
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 8px 14px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .card button:focus-visible {
+        outline: 3px solid #86efac;
+        outline-offset: 2px;
+      }
+      canvas {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        width: 160px;
+        height: 80px;
+      }
+      #log {
+        margin-top: 20px;
+        background: #0f172a;
+        color: #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 16px;
+        min-height: 80px;
+        font:
+          13px/1.6 ui-monospace,
+          Menlo,
+          Consolas,
+          monospace;
+        white-space: pre-wrap;
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 14px;
+        padding-bottom: 40px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="https://raw.githubusercontent.com/ckgiri/grabfile/main/assets/logo-dark.svg" alt="" />
+      <h1>grabfile</h1>
+      <p>Save files from the browser. Every button below calls grabfile; the log shows what each call resolved with.</p>
+      <nav>
+        <a href="https://github.com/ckgiri/grabfile">GitHub</a>
+        <a href="https://www.npmjs.com/package/grabfile">npm</a>
+        <a href="https://github.com/ckgiri/grabfile#-faq">FAQ</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="env" id="env"></div>
+
+      <label class="toggle"
+        ><input type="checkbox" id="picker" /> Use the "Save as" dialog where available (picker: true)</label
+      >
+
+      <div class="grid">
+        <div class="card">
+          <h2>Text</h2>
+          <code>save('Hello, wörld 👋', 'hello')</code>
+          <button data-run="text">Save hello.txt</button>
+        </div>
+        <div class="card">
+          <h2>JSON</h2>
+          <code>saveJson({ name: 'grabfile', … }, 'data')</code>
+          <button data-run="json">Save data.json</button>
+        </div>
+        <div class="card">
+          <h2>CSV for Excel</h2>
+          <code>saveCsv([{ name: 'Zoë', city: 'Zürich' }, …], 'people')</code>
+          <button data-run="csv">Save people.csv</button>
+        </div>
+        <div class="card">
+          <h2>Canvas</h2>
+          <canvas id="canvas" width="320" height="160" aria-label="A drawing to save"></canvas>
+          <code>saveCanvas(canvas, 'drawing', 'image/png')</code>
+          <button data-run="canvas">Save drawing.png</button>
+        </div>
+        <div class="card">
+          <h2>Canvas as JPEG</h2>
+          <code>saveCanvas(canvas, 'drawing.jpg', undefined, 0.85)</code>
+          <button data-run="jpeg">Save drawing.jpg</button>
+        </div>
+        <div class="card">
+          <h2>Bytes</h2>
+          <code>save(new Uint8Array([…]), 'bytes.bin')</code>
+          <button data-run="bytes">Save bytes.bin</button>
+        </div>
+        <div class="card">
+          <h2>URL (CORS allowed)</h2>
+          <code>saveUrl('https://raw.githubusercontent.com/…/logo.svg', 'logo.svg')</code>
+          <button data-run="url">Save logo.svg</button>
+        </div>
+        <div class="card">
+          <h2>URL (CORS blocked)</h2>
+          <code>saveUrl('https://example.com/', 'example.html')</code>
+          <button data-run="cors">Try it: method "open"</button>
+        </div>
+        <div class="card">
+          <h2>A messy file name</h2>
+          <code>save('x', 'Q3 report: final?/v2')</code>
+          <button data-run="name">Save with a cleaned name</button>
+        </div>
+        <div class="card">
+          <h2>file-saver: saveAs</h2>
+          <code>saveAs(new Blob([…], { type: 'text/plain;charset=utf-8' }), 'saveas.txt')</code>
+          <button data-run="saveAs">Save saveas.txt</button>
+        </div>
+        <div class="card">
+          <h2>downloadjs: download</h2>
+          <code>download('Hello', 'downloadjs.txt', 'text/plain')</code>
+          <button data-run="download">Save downloadjs.txt</button>
+        </div>
+        <div class="card">
+          <h2>downloadjs: data URL</h2>
+          <code>download('data:text/plain,Hi%20there', 'dataurl.txt')</code>
+          <button data-run="dataurl">Save dataurl.txt</button>
+        </div>
+      </div>
+
+      <div id="log" role="log" aria-live="polite">Results appear here.</div>
+    </main>
+
+    <footer>MIT licensed · <a href="https://github.com/sponsors/ckgiri">Sponsor</a></footer>
+
+    <script src="grabfile.global.js"></script>
+    <script>
+      const { save, saveJson, saveCsv, saveCanvas, saveUrl, saveAs, download, supportsPicker } = grabfile;
+      const $ = (id) => document.getElementById(id);
+      const log = $('log');
+
+      $('env').innerHTML =
+        `<b>supportsPicker():</b> ${supportsPicker()} &nbsp;·&nbsp; <b>User-Agent:</b> ` +
+        navigator.userAgent.replace(/</g, '&lt;');
+
+      const canvas = $('canvas');
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 320, 160);
+      gradient.addColorStop(0, '#0f172a');
+      gradient.addColorStop(1, '#15803d');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 320, 160);
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 40px system-ui, sans-serif';
+      ctx.fillText('grabfile', 70, 95);
+
+      const options = () => ({ picker: $('picker').checked });
+      const jobs = {
+        text: () => save('Hello, wörld 👋', 'hello', options()),
+        json: () => saveJson({ name: 'grabfile', zeroDependencies: true, savedAt: new Date() }, 'data', options()),
+        csv: () =>
+          saveCsv(
+            [
+              { name: 'Zoë', city: 'Zürich', note: 'says "hi", often' },
+              { name: '王芳', city: '北京', note: 'line one\nline two' },
+            ],
+            'people',
+            options(),
+          ),
+        canvas: () => saveCanvas(canvas, 'drawing', 'image/png', undefined, options()),
+        jpeg: () => saveCanvas(canvas, 'drawing.jpg', undefined, 0.85, options()),
+        bytes: () => save(new Uint8Array([0x67, 0x72, 0x61, 0x62, 0x00, 0xff]), 'bytes.bin', options()),
+        url: () =>
+          saveUrl('https://raw.githubusercontent.com/ckgiri/grabfile/main/assets/logo.svg', 'logo.svg', options()),
+        cors: () => saveUrl('https://example.com/', 'example.html', options()),
+        name: () => save('x', 'Q3 report: final?/v2', options()),
+        saveAs: () => saveAs(new Blob(['Saved with saveAs'], { type: 'text/plain;charset=utf-8' }), 'saveas.txt'),
+        download: () => download('Saved with download', 'downloadjs.txt', 'text/plain'),
+        dataurl: () => download('data:text/plain,Hi%20there', 'dataurl.txt'),
+      };
+
+      document.addEventListener('click', async (event) => {
+        const button = event.target.closest('button[data-run]');
+        if (!button) return;
+        const name = button.dataset.run;
+        try {
+          const result = await jobs[name]();
+          log.textContent =
+            `${name}: ${JSON.stringify(result)}\n` + log.textContent.replace('Results appear here.', '');
+        } catch (error) {
+          log.textContent = `${name}: rejected: ${error.message}\n` + log.textContent;
+        }
+      });
+    </script>
+  </body>
+</html>

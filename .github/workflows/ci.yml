@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, format, types, coverage, size, package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        node: ['20', '22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  runtimes:
+    name: Bundle size and server-side import
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - name: Size limits (minified and gzipped, as promised in the README)
+        run: node scripts/size.mjs
+      - name: The library imports nothing from node:* (it runs in browsers)
+        run: |
+          if grep -l "from 'node:" dist/*.js; then
+            echo "dist/ must not import node: modules." && exit 1
+          fi
+      - name: Importing during SSR touches no browser globals, and saving fails with a clear message
+        run: |
+          cat > ssr.mjs <<'JS'
+          const core = await import('./dist/index.js');
+          const compat = await import('./dist/compat.js');
+          if (typeof globalThis.window !== 'undefined' || typeof globalThis.document !== 'undefined') throw new Error('globals leaked');
+          console.log('exports:', Object.keys(core).join(', '), '|', Object.keys(compat).join(', '));
+          console.log('supportsPicker():', core.supportsPicker());
+          await core.save('x', 'a.txt').then(
+            () => { throw new Error('save() should reject on the server'); },
+            (error) => console.log('save() on the server:', error.message),
+          );
+          JS
+          node ssr.mjs
+
+  browsers:
+    name: Real browsers (Chromium, Firefox and WebKit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright-core install --with-deps chromium firefox webkit
+      - run: npm run test:browser

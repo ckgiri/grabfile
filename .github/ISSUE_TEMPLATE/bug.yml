@@ -1,0 +1,25 @@
+name: 🐛 Bug report
+description: A file did not save, saved with the wrong name or content, or something threw
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code and the result or error
+      description: The grabfile call, and what it resolved or rejected with. Leave out private data.
+      render: js
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: grabfile version, browser and OS
+      placeholder: grabfile 1.0.0, Safari 18.1 on iOS 18.1 (or the app, for in-app browsers)
+    validations:
+      required: true
