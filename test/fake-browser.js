@@ -83,9 +83,11 @@ export function install({ ua = CHROME, download = true, popups = true, picker } 
   URL.revokeObjectURL = (url) => env.revoked.push(url);
   if (picker) globalThis.showSaveFilePicker = picker;
   // grabfile revokes object URLs after 40 seconds; don't let that timer keep the test process alive.
+  // Short timers (the fake canvas and fetch) must stay referenced: on Node 20 and 22 the process
+  // would otherwise exit before they fire and cancel the test.
   globalThis.setTimeout = (fn, ms) => {
     const timer = originals.setTimeout(fn, ms);
-    timer.unref();
+    if (ms >= 1000) timer.unref();
     return timer;
   };
 
